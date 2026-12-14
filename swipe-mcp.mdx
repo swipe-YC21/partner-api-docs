@@ -1,0 +1,44 @@
+---
+title: Swipe MCP
+icon: 'plug'
+description: 'Use your Swipe account from Claude, ChatGPT, and other AI assistants.'
+---
+
+Swipe MCP connects an AI assistant to your Swipe account, so you can ask about your business and get work done in plain language. It uses the [Model Context Protocol](https://modelcontextprotocol.io), and you don't need to write code or create an API key.
+
+```
+https://app.getswipe.in/api/mcp/sse
+```
+
+<Note>
+    This is not the [docs MCP server](/build-with-ai#the-docs-mcp-server), which only searches this documentation and has no access to any account.
+</Note>
+
+## Connect
+
+<Tabs>
+    <Tab title="Claude">
+        1. Open [custom connectors on Claude.ai](https://claude.ai/customize/connectors?modal=add-custom-connector).
+        2. Paste the server URL above and click **Connect**.
+        3. Sign in to Swipe when asked, then start a new chat.
+    </Tab>
+    <Tab title="ChatGPT">
+        1. Open [connector settings on ChatGPT](https://chatgpt.com/#settings/Connectors).
+        2. Turn on **Developer Mode**, which custom connectors need.
+        3. Add a new connector, paste the server URL above and click **Connect**.
+        4. Sign in to Swipe when asked, then start a new chat.
+    </Tab>
+</Tabs>
+
+## What you can do
+
+- Look up invoices and other documents, payments, customers, vendors, products and stock.
+- Create documents, e-way bills and expenses.
+- Add and update products, customers and vendors, and move stock in or out.
+- Ask for analysis of your sales and product reports.
+
+For example: "Which customers have unpaid invoices older than 30 days?"
+
+## Pricing
+
+Your first month is free for up to **1,000 calls**. After that, MCP uses the same plans as the API. See [MCP pricing](/pricing#swipe-mcp).

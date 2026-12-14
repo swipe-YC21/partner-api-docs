@@ -1,10 +1,10 @@
 ---
 title: Pricing
 icon: 'tags'
-description: 'API plans, prices, and monthly call limits.'
+description: 'Plans, prices, and monthly call limits for the Swipe API and Swipe MCP.'
 ---
 
-Prices are per month, before GST. E-invoice and e-way bill APIs need an E-Invoice plan.
+One plan covers both the Swipe API and [Swipe MCP](/swipe-mcp). Prices are per month, before GST. E-invoice and e-way bill APIs need an E-Invoice plan.
 
 <div className="not-prose overflow-hidden rounded-2xl border border-gray-200 divide-y divide-gray-200 dark:border-white/10 dark:divide-white/10">
     <div className="bg-gray-50 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:bg-white/5 dark:text-gray-400">Standard API</div>
@@ -53,12 +53,23 @@ Prices are per month, before GST. E-invoice and e-way bill APIs need an E-Invoic
 </div>
 
 <Info>
-    Every paid Swipe plan includes **100 API calls a month** at no extra cost, which can be used to build and test integration. For higher volumes, please choose one of the API plans above.
+    Every paid Swipe plan includes **100 calls a month** (API and MCP together) at no extra cost, which can be used to build and test integration. For higher volumes, please choose one of the API plans above.
 </Info>
+
+## Swipe MCP
+
+MCP has no separate plan or price.
+
+- **First month free.** You get up to **1,000 MCP calls** in the 30 days from your first MCP call. If you were using MCP before 11 December 2026, the 30 days start on that date. These calls don't count toward any limit.
+- **Past 1,000 calls in that month**, you need an API plan to continue.
+- **After the first month**, MCP and API calls count together toward your plan's monthly limit. Without an API plan, a paid Swipe plan includes 100 calls a month, and a free account has 100 calls in total.
+- **One question can use several calls.** Your assistant may search, read and then create, and each step is one call.
+
+When a limit is reached, your assistant tells you where to subscribe. You can also subscribe in [Swipe MCP settings](https://app.getswipe.in/user?tab=swipe_mcp).
 
 ## How usage is counted
 
-- **Every request counts** toward your limits, whichever endpoint it calls and whether it succeeds or returns an error.
+- **Every API request counts** toward your limits, whichever endpoint it calls and whether it succeeds or returns an error. Every MCP tool call counts too, except refused ones and the free first-month calls.
 - **Monthly limits reset on the 1st** of each calendar month. In the month you subscribe, only calls made after the plan starts are counted.
-- **A daily limit applies on top of the monthly one.** You can view and change it in [API Integration](https://app.getswipe.in/user?tab=api_integration); on an API plan you can raise it to 5,000 calls a day yourself.
-- **Once a limit is reached**, requests fail with `MONTHLY_LIMIT_EXCEEDED` or `DAILY_LIMIT_EXCEEDED` until it resets. See [Error codes](/api-reference/error-codes#usage-limit-errors) for how to handle them.
+- **A daily limit applies to API requests** on top of the monthly one. You can view and change it in [API Integration](https://app.getswipe.in/user?tab=api_integration); on an API plan you can raise it to 5,000 calls a day yourself.
+- **Once a limit is reached**, API requests fail with `MONTHLY_LIMIT_EXCEEDED` or `DAILY_LIMIT_EXCEEDED` until it resets. See [Error codes](/api-reference/error-codes#usage-limit-errors) for how to handle them.
