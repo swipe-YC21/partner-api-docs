@@ -8043,6 +8043,11 @@
             "type": "string",
             "description": "Transporter Document Number",
             "example": "123456"
+          },
+          "distance": {
+            "type": "integer",
+            "description": "Distance in km. Omit or send 0 to let the e-way bill portal calculate it from the pincodes. Required (1-100) when dispatch_from and dispatch_to have the same pincode.",
+            "example": 0
           }
         },
         "type": "object"
@@ -9216,7 +9221,7 @@
           },
           "quantity": {
             "type": "number",
-            "description": "Opening Quantity",
+            "description": "Current Quantity",
             "example": 1.0
           },
           "unit_price": {
@@ -10442,6 +10447,11 @@
             "type": "string",
             "description": "Serial Number",
             "example": "INV-123"
+          },
+          "hash_id": {
+            "type": "string",
+            "description": "Unique ID of the payment",
+            "example": "peWo5CpeaLw"
           }
         },
         "type": "object"
@@ -10475,6 +10485,11 @@
       },
       "PaymentTransactionModel": {
         "properties": {
+          "hash_id": {
+            "type": "string",
+            "description": "Unique ID of the payment",
+            "example": "peWo5CpeaLw"
+          },
           "total_amount": {
             "type": "number",
             "description": "Amount of Payment",

@@ -4,6 +4,12 @@ icon: 'clock-rotate-left'
 description: 'Updates and changes to the Swipe API'
 ---
 
+<Update label="2026-12-14" description="E-way bills">
+    <Card title="Distance">
+        [Create e-way bill](/api-reference/ewaybill/create-eway-bill) accepts an optional `distance` in km. Leave it out to let the portal calculate it from the pincodes, as before. It is required (1 to 100 km) when `dispatch_from` and `dispatch_to` have the same pincode. See [E-way bills](/ewaybills#distance).
+    </Card>
+</Update>
+
 <Update label="2026-11-27" description="Pricing">
     <Card title="API plans and usage limits">
         New [Pricing](/pricing) page with every API plan, its monthly call limit, and how usage is counted. The [error reference](/api-reference/error-codes#usage-limit-errors) now lists `MONTHLY_LIMIT_EXCEEDED` and `DAILY_LIMIT_EXCEEDED`.
