@@ -66,6 +66,12 @@ Dates are `DD-MM-YYYY HH:MM:SS`. `alert` carries any warning from the portal, su
     `valid_until` is `null` when the bill has only Part-A (no vehicle or transport document number). The portal sets the validity once Part-B is updated.
 </Note>
 
+### Distance
+
+`distance` is optional, in whole km (0 to 4000). Leave it out, or send `0`, and the portal calculates it from the `dispatch_from` and `dispatch_to` pincodes. If you send a distance, it can be at most 10% above the portal's own figure.
+
+When both addresses have the **same pincode**, the portal can't calculate it, so you must send `distance` between `1` and `100`. Without it, the request fails with *"The distance between the given pincodes are not available in the system."*
+
 Errors from the government portal are passed through as `PORTAL_ERROR_{code}` — see [Error codes](/api-reference/error-codes) for how to look them up.
 
 ## Check a document's e-way bill
