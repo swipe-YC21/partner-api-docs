@@ -967,5 +967,21 @@
         }
       }
     }
-  }
+  },
+  "nullable_properties": {
+    "ExpenseDetailsV2": [
+      "party",
+      "tds"
+    ],
+    "ExpenseListItemV2": [
+      "party",
+      "tds"
+    ]
+  },
+  "pdf_responses": [
+    "GET /v1/doc/pdf/{doc_hash_id}",
+    "GET /v2/doc/pdf/{doc_hash_id}",
+    "GET /v2/ewaybill/pdf/{doc_hash_id}",
+    "GET /v2/expense/pdf/{hash_id}"
+  ]
 }

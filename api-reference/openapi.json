@@ -840,7 +840,15 @@
             }
           },
           "200": {
-            "description": "File will be downloaded"
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "description": "**v1 is deprecated — use the v2 endpoint instead.** Returns the rendered PDF file for a document. The PDF uses the invoice templates and document settings configured on your Swipe account. Pass `delivery_challan=1` to get a delivery-challan copy instead."
@@ -2917,7 +2925,15 @@
             }
           },
           "200": {
-            "description": "File will be downloaded"
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "description": "Returns the rendered PDF file for a document. The PDF uses the invoice templates and document settings configured on your Swipe account. Pass `delivery_challan=1` to get a delivery-challan copy instead."
@@ -3197,7 +3213,15 @@
             }
           },
           "200": {
-            "description": "File will be downloaded"
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "description": "Returns the e-way bill PDF for a document whose e-way bill has already been generated."
@@ -3509,7 +3533,15 @@
             }
           },
           "200": {
-            "description": "File will be downloaded"
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         }
       }
@@ -3638,7 +3670,7 @@
       },
       "delete": {
         "summary": "Cancel an expense",
-        "description": "Cancels the expense, the same as in the Swipe app. Its payments are cancelled too; a payment that also settles other documents stays as a vendor advance.",
+        "description": "Cancels the expense, the same as in the Swipe app. Its payments are cancelled when the expense has no party, or when a single payment covers exactly the expense total. Otherwise each payment (a partial payment, a payout net of TDS, or one that also settles other documents) is unlinked and stays with the party as an advance; TDS is always cancelled.",
         "operationId": "delete_expense",
         "tags": [
           "Expense V2"
@@ -8665,7 +8697,8 @@
               {
                 "$ref": "#/components/schemas/ExpensePartyDetailsV2"
               }
-            ]
+            ],
+            "nullable": true
           },
           "supplier_invoice_serial_number": {
             "type": "string",
@@ -8705,7 +8738,8 @@
               {
                 "$ref": "#/components/schemas/ExpenseTdsV2"
               }
-            ]
+            ],
+            "nullable": true
           },
           "amount_paid": {
             "type": "number",
@@ -8999,7 +9033,8 @@
               {
                 "$ref": "#/components/schemas/ExpensePartyDetailsV2"
               }
-            ]
+            ],
+            "nullable": true
           },
           "supplier_invoice_serial_number": {
             "type": "string",
@@ -9039,7 +9074,8 @@
               {
                 "$ref": "#/components/schemas/ExpenseTdsV2"
               }
-            ]
+            ],
+            "nullable": true
           },
           "amount_paid": {
             "type": "number",
@@ -9224,7 +9260,7 @@
             ]
           },
           "bank_details": {
-            "description": "Bank account the payment was made from. Required on create when method is not cash. If account_number and ifsc match one of your bank accounts it is used, otherwise a new bank account is added.",
+            "description": "Bank account the payment was made from. Required on create when method is not cash. An active bank account with the same account_number is reused (ifsc, bank_name and branch are not compared), otherwise a new bank account is added.",
             "allOf": [
               {
                 "$ref": "#/components/schemas/ExpenseBankDetailsV2"
