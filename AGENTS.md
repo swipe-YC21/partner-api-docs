@@ -44,8 +44,8 @@ python3 .claude/skills/sync-openapi/scripts/convert.py
 
 This converts to OpenAPI 3.0.1 and applies `spec-overlay.json`:
 
-- `exclude_path_prefixes` — `/v2/expense` is intentionally undocumented
-  (live routes, hidden with `doc=False` in the backend too).
+- `exclude_path_prefixes` — paths stripped from the public spec. Empty since
+  expenses were published (2026-12-16).
 - `operations` — endpoint descriptions, applied **only when the backend
   operation has none**. The long-term home for these is the backend
   docstring body (first line = summary, rest = description); each one moved
@@ -118,6 +118,3 @@ When adding backend models, keep names globally unique.
 - The webhook response-timeout value (10s) and the currency-table corrections
   (Zimbabwe ZWL, Bosnia BAM, Palestine) still need backend confirmation.
 - Analytics integration in `docs.json` is pending a GA4/PostHog ID.
-- Expense endpoints stay hidden until the team decides to publish them; when
-  that happens, remove `doc=False` in the backend, drop the overlay exclusion,
-  regenerate, and build an "Expenses" group with pages + nav + changelog.

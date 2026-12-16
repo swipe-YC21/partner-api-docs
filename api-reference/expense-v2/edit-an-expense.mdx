@@ -1,0 +1,7 @@
+---
+openapi: put /v2/expense/{hash_id}
+---
+
+<Note>
+    Send the complete expense, the same body as on create without `document_type`. Fields you leave out are cleared. `with_tax` can't be changed, and a cancelled expense can't be edited. See [Edit an expense](/expenses#edit-an-expense) for the rules.
+</Note>

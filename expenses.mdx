@@ -1,0 +1,119 @@
+---
+title: Expenses
+icon: 'receipt'
+description: 'Record business expenses and indirect income, with or without GST, TDS and payment details.'
+---
+
+Expenses record money your business spends outside of purchases of stock: rent, travel, salaries, internet, repairs. An expense is either a single amount under a category, or a vendor's bill with GST and line items. The same API records **indirect income** (interest, scrap sales and other income outside sales) with `document_type: "indirect_income"`.
+
+Every expense gets a `hash_id` (starting with `EXP`, or `INC` for indirect income). Use it to get, edit, cancel or download the expense.
+
+## Record an expense without tax
+
+Send an amount, a category and whether it's paid. A category that doesn't exist yet is created.
+
+```bash
+curl --request POST \
+  --url https://app.getswipe.in/api/partner/v2/expense \
+  --header "Authorization: Bearer YOUR_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "document_type": "expense",
+    "amount": 1200,
+    "document_date": "16-12-2026",
+    "category": "Internet",
+    "description": "December broadband",
+    "payment_details": { "is_paid": true, "method": "cash" }
+  }'
+```
+
+```json
+{
+  "success": true,
+  "message": "Expense created successfully",
+  "error_code": "",
+  "errors": {},
+  "data": { "hash_id": "EXP78OL4ud2o2", "serial_number": "EXP-37" }
+}
+```
+
+Without tax, `party` and `items` are ignored, as in the Swipe app.
+
+## Record a vendor bill with GST
+
+Set `with_tax: true`, send the vendor in `party` and the bill's lines in `items`. The vendor works like the party on a [document](/document): your `id` maps to the same vendor every time, and a new `id` creates the vendor. `amount` must equal the sum of the items' `total_amount`, and each item's `tax_amount` must be `net_amount * tax / 100`.
+
+```bash
+curl --request POST \
+  --url https://app.getswipe.in/api/partner/v2/expense \
+  --header "Authorization: Bearer YOUR_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "document_type": "expense",
+    "amount": 1645,
+    "document_date": "16-12-2026",
+    "with_tax": true,
+    "party": { "id": "VEND001", "name": "Hotel Residency", "type": "vendor" },
+    "items": [
+      { "description": "Room", "category": "Lodging", "tax": 12, "net_amount": 1000, "tax_amount": 120, "total_amount": 1120 },
+      { "description": "Breakfast", "category": "Food", "tax": 5, "net_amount": 500, "tax_amount": 25, "total_amount": 525 }
+    ],
+    "supplier_invoice_serial_number": "HR-2291",
+    "supplier_invoice_date": "15-12-2026",
+    "payment_details": {
+      "is_paid": true,
+      "method": "netBanking",
+      "bank_details": { "account_number": "1234567890", "ifsc": "SBIN0000001", "bank_name": "State Bank of India", "branch": "Mumbai" }
+    }
+  }'
+```
+
+- **Indirect income** is always without tax.
+- **Payment.** `is_paid: true` records a payment for the full amount on `payment_date` (defaults to `document_date`). `method` is one of `cash`, `card`, `upi`, `netBanking`, `cheque`, `emi`. Every method except `cash` needs `bank_details`; an unknown account is added to your bank accounts. `is_paid: false` keeps the expense pending.
+- **TDS.** Add `tds_id` from [Tax codes](/api-reference/tax-codes#tds-details) to deduct TDS. It is calculated on the amount before tax and counts towards `amount_paid`.
+- **Attachments.** To attach bills or receipts, send the same request as `multipart/form-data`: plain fields as form fields, `party`, `items` and `payment_details` as JSON strings, and each file as `attachments`.
+
+## Get, list and download
+
+[Get an expense](/api-reference/expense-v2/get-an-expense) returns the expense with its vendor (your `id`), items, `tds`, payment status and payments. Each payment carries the same `hash_id` as in [List of payments](/api-reference/payment-v2/list-of-payments). [List of expenses](/api-reference/expense-v2/list-of-expenses) returns the same fields for a date range, filtered by `payment_status`; `pending` also includes partially paid expenses. [Get expense PDF](/api-reference/expense-v2/get-expense-pdf) downloads the voucher as it looks in the Swipe app.
+
+## Edit an expense
+
+[Edit an expense](/api-reference/expense-v2/edit-an-expense) replaces the expense: send the complete body, as on create, without `document_type`. Fields you leave out are cleared, and leaving out `tds_id` removes TDS. The rules are the same as in the Swipe app:
+
+- `with_tax` can't be changed. Cancel the expense and create a new one.
+- Once a payment is recorded, the vendor can't be changed, and `amount` can't go below the amount already paid.
+- The expense's payment is kept as it is; `payment_details` on edit doesn't change it.
+- If the TDS section and the amount before tax are unchanged, the TDS amount already saved is kept.
+- A cancelled expense can't be edited.
+
+## Cancel an expense
+
+[Cancel an expense](/api-reference/expense-v2/cancel-an-expense) cancels the expense and its payment, as in the Swipe app. If the payment also settles other documents, it stays as an advance with the vendor. A cancelled expense stays readable with `payment_status: "cancelled"`; cancelling it again returns `ACTION_NOT_ALLOWED`.
+
+## Errors
+
+Expense requests use the standard [error format](/api-reference/error-codes). Field problems return `validation_error` with the field in `errors`. A `hash_id` that doesn't start with `EXP` or `INC` returns `INVALID_HASH_ID`, and one that isn't yours returns `DOCUMENT_NOT_FOUND`. If two expenses are created at the same moment, one can fail with `CONCURRENT_REQUESTS` without saving anything; retry it.
+
+## Endpoints
+
+<CardGroup cols={2}>
+    <Card title="Create an expense" icon="plus" href="/api-reference/expense-v2/create-an-expense">
+        Record an expense or indirect income.
+    </Card>
+    <Card title="Get an expense" icon="magnifying-glass" href="/api-reference/expense-v2/get-an-expense">
+        Fetch one expense by `hash_id`.
+    </Card>
+    <Card title="Get expense PDF" icon="file-pdf" href="/api-reference/expense-v2/get-expense-pdf">
+        Download the expense voucher.
+    </Card>
+    <Card title="Edit an expense" icon="pen" href="/api-reference/expense-v2/edit-an-expense">
+        Replace an expense's details.
+    </Card>
+    <Card title="Cancel an expense" icon="ban" href="/api-reference/expense-v2/cancel-an-expense">
+        Cancel an expense and its payment.
+    </Card>
+    <Card title="List of expenses" icon="list" href="/api-reference/expense-v2/list-of-expenses">
+        List expenses over a date range.
+    </Card>
+</CardGroup>

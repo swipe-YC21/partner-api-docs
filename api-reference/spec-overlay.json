@@ -1,8 +1,6 @@
 {
   "_comment": "Docs-maintained overlay applied by .claude/skills/sync-openapi after converting the backend swagger 2.0 schema. Descriptions here fill in ONLY when the backend operation has none - once a description is added to the flask_restx docstring, it wins. exclude_path_prefixes are stripped from the public spec regardless.",
-  "exclude_path_prefixes": [
-    "/v2/expense"
-  ],
+  "exclude_path_prefixes": [],
   "summaries": {
     "Get Item Details": "Get item details",
     "Add an Item": "Add an item",
