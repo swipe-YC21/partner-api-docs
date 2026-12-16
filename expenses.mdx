@@ -6,7 +6,7 @@ description: 'Record business expenses and indirect income, with or without GST,
 
 Expenses record money your business spends outside of purchases of stock: rent, travel, salaries, internet, repairs. An expense is either a single amount under a category, or a vendor's bill with GST and line items. The same API records **indirect income** (interest, scrap sales and other income outside sales) with `document_type: "indirect_income"`.
 
-Every expense gets a `hash_id` (starting with `EXP`, or `INC` for indirect income). Use it to get, edit, cancel or download the expense.
+Every created expense gets a `hash_id` (starting with `EXP`, or `INC` for indirect income). Use it to get, edit, cancel or download the expense.
 
 ## Record an expense without tax
 
@@ -37,7 +37,11 @@ curl --request POST \
 }
 ```
 
-Without tax, `party` and `items` are ignored, as in the Swipe app.
+For an expense without tax, omit `party` and `items`. For indirect income, use the same request with `document_type` set to `indirect_income` and omit `with_tax`.
+
+<Note>
+    If your company requires approval for this user, send `"payment_details": {"is_paid": false}`. A successful submission returns empty strings for `data.hash_id` and `data.serial_number`. Wait for approval and use [List of expenses](/api-reference/expense-v2/list-of-expenses) to find the created record. Resubmitting can create a duplicate. Paid submissions fail validation, and users who need approval cannot edit expenses of that type.
+</Note>
 
 ## Record a vendor bill with GST
 
@@ -69,27 +73,62 @@ curl --request POST \
 ```
 
 - **Indirect income** is always without tax.
-- **Payment.** `is_paid: true` records a payment for the full amount on `payment_date` (defaults to `document_date`). `method` is one of `cash`, `card`, `upi`, `netBanking`, `cheque`, `emi`. Every method except `cash` needs `bank_details`; an unknown account is added to your bank accounts. `is_paid: false` keeps the expense pending.
-- **TDS.** Add `tds_id` from [Tax codes](/api-reference/tax-codes#tds-details) to deduct TDS. It is calculated on the amount before tax and counts towards `amount_paid`.
-- **Attachments.** To attach bills or receipts, send the same request as `multipart/form-data`: plain fields as form fields, `party`, `items` and `payment_details` as JSON strings, and each file as `attachments`.
+- **Payment.** `is_paid: true` settles the expense on `payment_date` (defaults to `document_date`). `method` is one of `cash`, `card`, `upi`, `netBanking`, `cheque`, `emi`. Every method except `cash` needs `bank_details`; Swipe looks up an active bank account by account number and adds one if necessary. `is_paid: false` keeps the expense pending.
+- **TDS.** Add `tds_id` from [Tax codes](/api-reference/tax-codes#tds-details) to deduct TDS. Swipe calculates TDS on the amount before tax and includes it in `amount_paid`. On a paid bill of ₹1,180 with ₹10 TDS, the payment is ₹1,170. The response shows ₹10 under `tds`, separate from `payments`.
+- **Attachments.** To attach bills or receipts, send the same request as `multipart/form-data`: plain fields as form fields, `party`, `items` and `payment_details` as JSON strings, and each file as `attachments`. For a no-tax upload, omit `with_tax` entirely. For a taxable upload, send `with_tax=true`.
+
+```bash
+curl --request POST \
+  --url https://app.getswipe.in/api/partner/v2/expense \
+  --header "Authorization: Bearer YOUR_API_KEY" \
+  --form 'document_type=expense' --form 'document_date=16-12-2026' \
+  --form 'amount=1200' --form 'category=Internet' \
+  --form 'payment_details={"is_paid":false}' \
+  --form 'attachments=@receipt.pdf'
+```
 
 ## Get, list and download
 
-[Get an expense](/api-reference/expense-v2/get-an-expense) returns the expense with its vendor (your `id`), items, `tds`, payment status and payments. Each payment carries the same `hash_id` as in [List of payments](/api-reference/payment-v2/list-of-payments). [List of expenses](/api-reference/expense-v2/list-of-expenses) returns the same fields for a date range, filtered by `payment_status`; `pending` also includes partially paid expenses. [Get expense PDF](/api-reference/expense-v2/get-expense-pdf) downloads the voucher as it looks in the Swipe app.
+[Get an expense](/api-reference/expense-v2/get-an-expense) returns the vendor, items, TDS, payment status, payments and attachments in `data`. Only this endpoint includes `record_time`, a string containing Unix time in seconds. Each payment carries the same `hash_id` as in [List of payments](/api-reference/payment-v2/list-of-payments).
+
+[List of expenses](/api-reference/expense-v2/list-of-expenses) requires `document_type`, `start_date` and `end_date`. The date range includes both days and follows your company's transaction setting (document date or creation date). Results are ordered by creation time, newest first.
+
+- Read rows from `data.transactions` and the matching count from `data.total_records`. Start at `page=1`. Each page defaults to 10 records and accepts up to 100.
+- The default `payment_status=all` excludes cancelled records. Use `cancelled` to fetch those separately, `paid` for fully paid records or `pending` for unpaid and partially paid records.
+
+```bash
+curl --get https://app.getswipe.in/api/partner/v2/expense/list \
+  --header "Authorization: Bearer YOUR_API_KEY" \
+  --data-urlencode 'document_type=expense' \
+  --data-urlencode 'start_date=01-12-2026' --data-urlencode 'end_date=31-12-2026' \
+  --data-urlencode 'page=1' --data-urlencode 'num_records=50'
+```
+
+[Get expense PDF](/api-reference/expense-v2/get-expense-pdf) returns the voucher as a PDF on success. Replace `EXPENSE_HASH_ID` with the complete ID, including its `EXP` or `INC` prefix.
+
+```bash
+curl --fail --output voucher.pdf \
+  --url https://app.getswipe.in/api/partner/v2/expense/pdf/EXPENSE_HASH_ID \
+  --header "Authorization: Bearer YOUR_API_KEY"
+```
 
 ## Edit an expense
 
-[Edit an expense](/api-reference/expense-v2/edit-an-expense) replaces the expense: send the complete body, as on create, without `document_type`. Fields you leave out are cleared, and leaving out `tds_id` removes TDS. The rules are the same as in the Swipe app:
+[Edit an expense](/api-reference/expense-v2/edit-an-expense) uses `PUT /v2/expense/{hash_id}`. Send a complete create payload without `document_type`. Use the original request as your starting point. The GET response uses `total_amount` where the request expects `amount`.
+
+- Include `payment_details` even on edit. Send `{"is_paid": false}` to leave existing payments alone without supplying bank details.
+- Include `tds_id` to keep TDS and resend any attachments you want to keep. Omitting them removes them.
 
 - `with_tax` can't be changed. Cancel the expense and create a new one.
 - Once a payment is recorded, the vendor can't be changed, and `amount` can't go below the amount already paid.
-- The expense's payment is kept as it is; `payment_details` on edit doesn't change it.
 - If the TDS section and the amount before tax are unchanged, the TDS amount already saved is kept.
 - A cancelled expense can't be edited.
 
 ## Cancel an expense
 
-[Cancel an expense](/api-reference/expense-v2/cancel-an-expense) cancels the expense and its payment, as in the Swipe app. If the payment also settles other documents, it stays as an advance with the vendor. A cancelled expense stays readable with `payment_status: "cancelled"`; cancelling it again returns `ACTION_NOT_ALLOWED`.
+[Cancel an expense](/api-reference/expense-v2/cancel-an-expense) uses `DELETE /v2/expense/{hash_id}`. The record remains readable with `payment_status: "cancelled"`. Its previous `amount_paid` can remain visible even though `payments` is empty. Cancelling it again returns `ACTION_NOT_ALLOWED`.
+
+A single payment covering the entire bill is normally cancelled. For a vendor bill, a partial payment, a payout reduced by TDS or the amount released from a shared payment can remain as a vendor advance. Check the vendor ledger before issuing another payment.
 
 ## Errors
 

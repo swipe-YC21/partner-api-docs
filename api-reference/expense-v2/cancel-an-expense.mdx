@@ -3,5 +3,5 @@ openapi: delete /v2/expense/{hash_id}
 ---
 
 <Note>
-    Cancelling also cancels the expense's payment. A payment that also settles other documents is kept as a vendor advance instead.
+    A partial or shared vendor payment, including a payout reduced by TDS, can leave a [vendor advance](/expenses#cancel-an-expense). Check the vendor ledger before paying again.
 </Note>

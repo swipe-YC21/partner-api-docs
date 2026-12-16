@@ -44,8 +44,7 @@ python3 .claude/skills/sync-openapi/scripts/convert.py
 
 This converts to OpenAPI 3.0.1 and applies `spec-overlay.json`:
 
-- `exclude_path_prefixes` — paths stripped from the public spec. Empty since
-  expenses were published (2026-12-16).
+- `exclude_path_prefixes` — paths stripped from the public spec. Currently empty.
 - `operations` — endpoint descriptions, applied **only when the backend
   operation has none**. The long-term home for these is the backend
   docstring body (first line = summary, rest = description); each one moved
