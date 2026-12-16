@@ -138,6 +138,7 @@
                   "customer",
                   "vendor",
                   "payment",
+                  "expenses",
                   "product",
                   "inventory",
                   "subscriptions",
@@ -171,6 +172,17 @@
                 "pages": [
                   "api-reference/payment-v2/record-payment",
                   "api-reference/payment-v2/list-of-payments"
+                ]
+              },
+              {
+                "group": "Expenses",
+                "pages": [
+                  "api-reference/expense-v2/create-an-expense",
+                  "api-reference/expense-v2/get-an-expense",
+                  "api-reference/expense-v2/get-expense-pdf",
+                  "api-reference/expense-v2/edit-an-expense",
+                  "api-reference/expense-v2/cancel-an-expense",
+                  "api-reference/expense-v2/list-of-expenses"
                 ]
               },
               {

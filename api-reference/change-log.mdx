@@ -4,9 +4,21 @@ icon: 'clock-rotate-left'
 description: 'Updates and changes to the Swipe API'
 ---
 
+<Update label="2026-12-16" description="Expenses">
+    <Card title="Expenses API">
+        New [Expenses](/expenses) endpoints to [create](/api-reference/expense-v2/create-an-expense), [get](/api-reference/expense-v2/get-an-expense), [edit](/api-reference/expense-v2/edit-an-expense), [cancel](/api-reference/expense-v2/cancel-an-expense), [list](/api-reference/expense-v2/list-of-expenses) and [download](/api-reference/expense-v2/get-expense-pdf) expenses and indirect income. Expenses support vendor bills with GST and line items. Record indirect income without tax.
+    </Card>
+</Update>
+
 <Update label="2026-12-14" description="E-way bills">
     <Card title="Distance">
         [Create e-way bill](/api-reference/ewaybill/create-eway-bill) accepts an optional `distance` in km. Leave it out to let the portal calculate it from the pincodes, as before. It is required (1 to 100 km) when `dispatch_from` and `dispatch_to` have the same pincode. See [E-way bills](/ewaybills#distance).
+    </Card>
+</Update>
+
+<Update label="2026-12-11" description="Payments">
+    <Card title="Payment ID">
+        [Record payment](/api-reference/payment-v2/record-payment) now returns `hash_id`, a unique ID for the recorded payment. [List of payments](/api-reference/payment-v2/list-of-payments) returns the same `hash_id` for every payment in and payment out, so you can match a payment to the one you recorded.
     </Card>
 </Update>
 

@@ -65,8 +65,7 @@ swagger output into `api-reference/openapi.json` — run the converter.
 Applied automatically by the converter, after conversion:
 
 - `exclude_path_prefixes` — stripped from the public spec no matter what the backend
-  serves (currently `/v2/expense`: live routes, intentionally undocumented; the
-  backend also hides them via `doc=False`, this is the docs-side belt-and-braces).
+  serves. Currently empty.
 - `summaries` — exact-match renames normalizing title casing.
 - `operations` — descriptions keyed by `"METHOD /path"`, filled in **only when the
   backend operation has no description**. Once a description is added to the backend

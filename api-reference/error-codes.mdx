@@ -48,6 +48,19 @@ All returned with HTTP `400`.
 | `EINVOICE_NOT_FOUND` | No e-invoice exists for this document. Generate one by creating the document with `einvoice: true`. |
 | `FREE_USER_EXPORT_LIMIT_EXCEEDED` | Export document limit on the free plan reached. Upgrade the account to continue. |
 
+## Expense errors
+
+All returned with HTTP `400`. See [Expenses](/expenses#errors).
+
+| Error code | Cause and resolution |
+| ---------- | -------------------- |
+| `DOCUMENT_NOT_FOUND` | No expense with this `hash_id` in your account. Use the `hash_id` returned when the expense was created, or find it via [List of expenses](/api-reference/expense-v2/list-of-expenses). |
+| `ACTION_NOT_ALLOWED` | The action isn't allowed in the expense's current state, for example cancelling or editing a cancelled expense, or editing an expense that needs approval in your account. |
+| `CONCURRENT_REQUESTS` | Another expense was being created at the same moment and nothing was saved. Retry the request. |
+| `validation_error` | A field in the expense request is missing or invalid. `errors` names each field and what's wrong with it. |
+| `INVALID_HASH_ID` | The `hash_id` doesn't start with `EXP` or `INC`. Use the `hash_id` returned when the expense was created. |
+| `TDS_DETAILS_NOT_FOUND` | The `tds_id` doesn't match a known code. Use an ID from [Tax codes](/api-reference/tax-codes#tds-details). |
+
 ## E-invoice and e-way bill portal errors
 
 | Error code | Cause and resolution |

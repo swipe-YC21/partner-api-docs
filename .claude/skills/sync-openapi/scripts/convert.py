@@ -228,6 +228,13 @@ def apply_overlay(spec3: dict, overlay: dict):
                 media = op.get("requestBody", {}).get("content", {}).get("application/json")
                 if media is not None:
                     media["examples"] = req_examples[key]
+    for name, props in overlay.get("nullable_properties", {}).items():
+        for prop in props:
+            spec3["components"]["schemas"][name]["properties"][prop]["nullable"] = True
+    for key in overlay.get("pdf_responses", []):
+        method, path = key.split(" ", 1)
+        ok = spec3["paths"][path][method.lower()]["responses"]["200"]
+        ok["content"] = {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}
     return stripped, filled, renamed
 
 

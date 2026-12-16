@@ -840,7 +840,15 @@
             }
           },
           "200": {
-            "description": "File will be downloaded"
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "description": "**v1 is deprecated — use the v2 endpoint instead.** Returns the rendered PDF file for a document. The PDF uses the invoice templates and document settings configured on your Swipe account. Pass `delivery_challan=1` to get a delivery-challan copy instead."
@@ -2917,7 +2925,15 @@
             }
           },
           "200": {
-            "description": "File will be downloaded"
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "description": "Returns the rendered PDF file for a document. The PDF uses the invoice templates and document settings configured on your Swipe account. Pass `delivery_challan=1` to get a delivery-challan copy instead."
@@ -3197,7 +3213,15 @@
             }
           },
           "200": {
-            "description": "File will be downloaded"
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
           }
         },
         "description": "Returns the e-way bill PDF for a document whose e-way bill has already been generated."
@@ -3274,6 +3298,425 @@
           }
         },
         "description": "Generates an e-way bill for an existing document, identified by its `hash_id`. Requires the transport details: supply type, transport mode, dispatch addresses, and transporter document date. Your account must be connected to the e-way bill portal; portal rejections are returned as `PORTAL_ERROR_{code}`. By default this points to the government sandbox portal."
+      }
+    },
+    "/v2/expense": {
+      "post": {
+        "summary": "Create an expense",
+        "description": "Records an expense or an indirect income. Without tax, send amount and category. With tax, send the vendor in party and the bill's items; amount must equal the items' total. To attach files (bills, receipts), send multipart/form-data with the same fields, party, items and payment_details as JSON strings, and the files in attachments.",
+        "operationId": "post_expense_resource",
+        "tags": [
+          "Expense V2"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreateRequestV2"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCreateResponseV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/expense/list": {
+      "get": {
+        "summary": "List expenses",
+        "description": "Lists expenses or indirect incomes dated between start_date and end_date, newest first, with the same fields as Get an expense.",
+        "operationId": "get_expense_transactions",
+        "tags": [
+          "Expense V2"
+        ],
+        "parameters": [
+          {
+            "name": "document_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "expense",
+                "indirect_income"
+              ],
+              "default": "expense"
+            }
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "description": "Start date for the list, [DD-MM-YYYY]",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "01-01-2024"
+            }
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "description": "End date for the list, [DD-MM-YYYY]",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "31-12-2024"
+            }
+          },
+          {
+            "name": "num_records",
+            "in": "query",
+            "description": "Number of records to fetch max(100)",
+            "schema": {
+              "type": "string",
+              "default": 10
+            }
+          },
+          {
+            "name": "payment_status",
+            "in": "query",
+            "description": "Filter list based on payment status of the document.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "pending",
+                "paid",
+                "cancelled"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error in fetching expenses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Expenses fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseListResponseV2"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/expense/pdf/{hash_id}": {
+      "get": {
+        "summary": "Get expense PDF",
+        "description": "Downloads the expense voucher as a PDF, the same as in the Swipe app.",
+        "operationId": "get_expense_pdf",
+        "tags": [
+          "Expense V2"
+        ],
+        "parameters": [
+          {
+            "name": "hash_id",
+            "in": "path",
+            "description": "hash_id of the expense, as returned on create",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "File will be downloaded",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/expense/{hash_id}": {
+      "parameters": [
+        {
+          "name": "hash_id",
+          "in": "path",
+          "description": "hash_id of the expense, as returned on create",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Get an expense",
+        "description": "Returns an expense or indirect income with its vendor, items, TDS and payments.",
+        "operationId": "get_expense",
+        "tags": [
+          "Expense V2"
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseGetResponseV2"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Edit an expense",
+        "description": "Replaces the expense with the fields sent: send the complete expense, as on create, without document_type. Fields left out are cleared. The expense's payment is kept; edit it in the Swipe app. To attach files, send multipart/form-data like create.",
+        "operationId": "put_expense",
+        "tags": [
+          "Expense V2"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseEditRequestV2"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCreateResponseV2"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Cancel an expense",
+        "description": "Cancels the expense, the same as in the Swipe app. Its payments are cancelled when the expense has no party, or when a single payment covers exactly the expense total. Otherwise each payment (a partial payment, a payout net of TDS, or one that also settles other documents) is unlinked and stays with the party as an advance; TDS is always cancelled.",
+        "operationId": "delete_expense",
+        "tags": [
+          "Expense V2"
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseErrorResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseCreateResponseV2"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v2/inventory/stock": {
@@ -8052,6 +8495,1117 @@
         },
         "type": "object"
       },
+      "ExpenseAttachmentsV2": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "File name",
+            "example": "bill.pdf"
+          },
+          "url": {
+            "type": "string",
+            "description": "File URL",
+            "example": "https://..."
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseBankDetailsV2": {
+        "required": [
+          "account_number",
+          "bank_name",
+          "branch",
+          "ifsc"
+        ],
+        "properties": {
+          "account_number": {
+            "type": "string",
+            "description": "Account Number",
+            "example": "1234567890"
+          },
+          "ifsc": {
+            "type": "string",
+            "description": "IFSC Code",
+            "example": "SBIN0000001"
+          },
+          "bank_name": {
+            "type": "string",
+            "description": "Bank Name",
+            "example": "State Bank of India"
+          },
+          "branch": {
+            "type": "string",
+            "description": "Branch",
+            "example": "Mumbai"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseCreateRequestV2": {
+        "required": [
+          "amount",
+          "document_date",
+          "document_type",
+          "payment_details"
+        ],
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "description": "expense, or indirect_income for income outside sales (without tax only)",
+            "example": "expense",
+            "enum": [
+              "expense",
+              "indirect_income"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "description": "Total amount of the expense, greater than zero. With tax, it must equal the sum of the items' total_amount.",
+            "example": 1180
+          },
+          "document_date": {
+            "type": "string",
+            "description": "Expense date in DD-MM-YYYY format",
+            "example": "14-12-2026",
+            "pattern": "^\\d{2}-\\d{2}-\\d{4}$"
+          },
+          "with_tax": {
+            "type": "boolean",
+            "description": "true to record GST with a vendor and items. false (default) records a single amount under category, without party or items.",
+            "default": false,
+            "example": true
+          },
+          "category": {
+            "type": "string",
+            "description": "Expense category, used when with_tax is false. A new category is created if it doesn't exist.",
+            "example": "Travel"
+          },
+          "description": {
+            "type": "string",
+            "description": "Notes for the expense",
+            "example": "Client visit, Pune"
+          },
+          "party": {
+            "description": "Vendor. Required when with_tax is true, ignored when it is false.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartyExpenseV2"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "description": "Required when with_tax is true, ignored when it is false.",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseItemV2"
+            }
+          },
+          "supplier_invoice_serial_number": {
+            "type": "string",
+            "description": "Vendor's bill number, up to 30 characters. Used when with_tax is true.",
+            "example": "ST-2291"
+          },
+          "supplier_invoice_date": {
+            "type": "string",
+            "description": "Vendor's bill date in DD-MM-YYYY format. Used when with_tax is true.",
+            "example": "13-12-2026",
+            "pattern": "^\\d{2}-\\d{2}-\\d{4}$"
+          },
+          "tds_id": {
+            "type": "integer",
+            "description": "TDS section id to deduct TDS, from the TDS sections in Tax codes. TDS is calculated on the amount before tax. Leave out for no TDS.",
+            "example": 70
+          },
+          "payment_details": {
+            "description": "Whether the expense is paid, and how",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpensePaymentV2"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseCreateResponseV2": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "default": true,
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Success Message",
+            "example": "Expense created successfully"
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Error Code",
+            "example": ""
+          },
+          "errors": {
+            "type": "object",
+            "description": "Error details"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExpenseResponseV2"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseDetailsV2": {
+        "properties": {
+          "hash_id": {
+            "type": "string",
+            "description": "Unique ID of the expense",
+            "example": "EXPLZY2ohlzYn"
+          },
+          "serial_number": {
+            "type": "string",
+            "description": "Serial number",
+            "example": "EXP-26"
+          },
+          "document_type": {
+            "type": "string",
+            "description": "expense or indirect_income",
+            "example": "expense"
+          },
+          "document_date": {
+            "type": "string",
+            "description": "Expense date [DD-MM-YYYY]",
+            "example": "14-12-2026"
+          },
+          "with_tax": {
+            "type": "boolean",
+            "description": "true if recorded with GST, a vendor and items",
+            "example": true
+          },
+          "category": {
+            "type": "string",
+            "description": "Expense category, when with_tax is false",
+            "example": ""
+          },
+          "description": {
+            "type": "string",
+            "description": "Notes for the expense",
+            "example": "Client visit, Pune"
+          },
+          "party": {
+            "description": "Vendor, or null when with_tax is false",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpensePartyDetailsV2"
+              }
+            ],
+            "nullable": true
+          },
+          "supplier_invoice_serial_number": {
+            "type": "string",
+            "description": "Vendor's bill number",
+            "example": "ST-2291"
+          },
+          "supplier_invoice_date": {
+            "type": "string",
+            "description": "Vendor's bill date [DD-MM-YYYY], empty if not set",
+            "example": "13-12-2026"
+          },
+          "items": {
+            "type": "array",
+            "description": "Items, when with_tax is true",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseItemDetailsV2"
+            }
+          },
+          "net_amount": {
+            "type": "number",
+            "description": "Amount before tax",
+            "example": 1000
+          },
+          "tax_amount": {
+            "type": "number",
+            "description": "Tax amount",
+            "example": 180
+          },
+          "total_amount": {
+            "type": "number",
+            "description": "Total amount",
+            "example": 1180
+          },
+          "tds": {
+            "description": "TDS deducted, or null",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseTdsV2"
+              }
+            ],
+            "nullable": true
+          },
+          "amount_paid": {
+            "type": "number",
+            "description": "Amount settled, including TDS",
+            "example": 1180
+          },
+          "amount_pending": {
+            "type": "number",
+            "description": "Amount still to be paid",
+            "example": 0
+          },
+          "payment_status": {
+            "type": "string",
+            "description": "Payment status",
+            "example": "paid",
+            "enum": [
+              "paid",
+              "partially paid",
+              "pending",
+              "cancelled"
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "description": "Payments settled against the expense",
+            "items": {
+              "$ref": "#/components/schemas/ExpensePaymentDetailsV2"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "description": "Attached files",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseAttachmentsV2"
+            }
+          },
+          "record_time": {
+            "type": "string",
+            "description": "Epoch timestamp when the expense was created",
+            "example": "1797242135"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseEditRequestV2": {
+        "required": [
+          "amount",
+          "document_date",
+          "payment_details"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "Total amount of the expense, greater than zero. With tax, it must equal the sum of the items' total_amount.",
+            "example": 1180
+          },
+          "document_date": {
+            "type": "string",
+            "description": "Expense date in DD-MM-YYYY format",
+            "example": "14-12-2026",
+            "pattern": "^\\d{2}-\\d{2}-\\d{4}$"
+          },
+          "with_tax": {
+            "type": "boolean",
+            "description": "true to record GST with a vendor and items. false (default) records a single amount under category, without party or items.",
+            "default": false,
+            "example": true
+          },
+          "category": {
+            "type": "string",
+            "description": "Expense category, used when with_tax is false. A new category is created if it doesn't exist.",
+            "example": "Travel"
+          },
+          "description": {
+            "type": "string",
+            "description": "Notes for the expense",
+            "example": "Client visit, Pune"
+          },
+          "party": {
+            "description": "Vendor. Required when with_tax is true, ignored when it is false.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartyExpenseV2"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "description": "Required when with_tax is true, ignored when it is false.",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseItemV2"
+            }
+          },
+          "supplier_invoice_serial_number": {
+            "type": "string",
+            "description": "Vendor's bill number, up to 30 characters. Used when with_tax is true.",
+            "example": "ST-2291"
+          },
+          "supplier_invoice_date": {
+            "type": "string",
+            "description": "Vendor's bill date in DD-MM-YYYY format. Used when with_tax is true.",
+            "example": "13-12-2026",
+            "pattern": "^\\d{2}-\\d{2}-\\d{4}$"
+          },
+          "tds_id": {
+            "type": "integer",
+            "description": "TDS section id to deduct TDS, from the TDS sections in Tax codes. TDS is calculated on the amount before tax. Leave out for no TDS.",
+            "example": 70
+          },
+          "payment_details": {
+            "description": "Whether the expense is paid, and how",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpensePaymentV2"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseErrorResponseV2": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "default": true,
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "description": "Error Message",
+            "example": "Expense not found"
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Error Code",
+            "example": "DOCUMENT_NOT_FOUND"
+          },
+          "errors": {
+            "type": "object",
+            "description": "Error details"
+          },
+          "data": {
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseGetResponseV2": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "default": true,
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Success Message",
+            "example": "Expense details fetched successfully"
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Error Code",
+            "example": ""
+          },
+          "errors": {
+            "type": "object",
+            "description": "Error details"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExpenseDetailsV2"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseItemDetailsV2": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Item description",
+            "example": "Cab to client office"
+          },
+          "category": {
+            "type": "string",
+            "description": "Expense category",
+            "example": "Travel"
+          },
+          "tax": {
+            "type": "number",
+            "description": "GST rate in percent",
+            "example": 18
+          },
+          "net_amount": {
+            "type": "number",
+            "description": "Amount before tax",
+            "example": 1000
+          },
+          "tax_amount": {
+            "type": "number",
+            "description": "Tax amount",
+            "example": 180
+          },
+          "total_amount": {
+            "type": "number",
+            "description": "Amount with tax",
+            "example": 1180
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseItemV2": {
+        "required": [
+          "net_amount",
+          "tax",
+          "tax_amount",
+          "total_amount"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Item description",
+            "example": "Cab to client office"
+          },
+          "category": {
+            "type": "string",
+            "description": "Expense category. A new category is created if it doesn't exist.",
+            "example": "Travel"
+          },
+          "tax": {
+            "type": "number",
+            "description": "GST rate in percent",
+            "example": 18
+          },
+          "net_amount": {
+            "type": "number",
+            "description": "Amount before tax",
+            "example": 1000
+          },
+          "tax_amount": {
+            "type": "number",
+            "description": "net_amount * tax / 100",
+            "example": 180
+          },
+          "total_amount": {
+            "type": "number",
+            "description": "net_amount + tax_amount",
+            "example": 1180
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseListItemV2": {
+        "properties": {
+          "hash_id": {
+            "type": "string",
+            "description": "Unique ID of the expense",
+            "example": "EXPLZY2ohlzYn"
+          },
+          "serial_number": {
+            "type": "string",
+            "description": "Serial number",
+            "example": "EXP-26"
+          },
+          "document_type": {
+            "type": "string",
+            "description": "expense or indirect_income",
+            "example": "expense"
+          },
+          "document_date": {
+            "type": "string",
+            "description": "Expense date [DD-MM-YYYY]",
+            "example": "14-12-2026"
+          },
+          "with_tax": {
+            "type": "boolean",
+            "description": "true if recorded with GST, a vendor and items",
+            "example": true
+          },
+          "category": {
+            "type": "string",
+            "description": "Expense category, when with_tax is false",
+            "example": ""
+          },
+          "description": {
+            "type": "string",
+            "description": "Notes for the expense",
+            "example": "Client visit, Pune"
+          },
+          "party": {
+            "description": "Vendor, or null when with_tax is false",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpensePartyDetailsV2"
+              }
+            ],
+            "nullable": true
+          },
+          "supplier_invoice_serial_number": {
+            "type": "string",
+            "description": "Vendor's bill number",
+            "example": "ST-2291"
+          },
+          "supplier_invoice_date": {
+            "type": "string",
+            "description": "Vendor's bill date [DD-MM-YYYY], empty if not set",
+            "example": "13-12-2026"
+          },
+          "items": {
+            "type": "array",
+            "description": "Items, when with_tax is true",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseItemDetailsV2"
+            }
+          },
+          "net_amount": {
+            "type": "number",
+            "description": "Amount before tax",
+            "example": 1000
+          },
+          "tax_amount": {
+            "type": "number",
+            "description": "Tax amount",
+            "example": 180
+          },
+          "total_amount": {
+            "type": "number",
+            "description": "Total amount",
+            "example": 1180
+          },
+          "tds": {
+            "description": "TDS deducted, or null",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseTdsV2"
+              }
+            ],
+            "nullable": true
+          },
+          "amount_paid": {
+            "type": "number",
+            "description": "Amount settled, including TDS",
+            "example": 1180
+          },
+          "amount_pending": {
+            "type": "number",
+            "description": "Amount still to be paid",
+            "example": 0
+          },
+          "payment_status": {
+            "type": "string",
+            "description": "Payment status",
+            "example": "paid",
+            "enum": [
+              "paid",
+              "partially paid",
+              "pending",
+              "cancelled"
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "description": "Payments settled against the expense",
+            "items": {
+              "$ref": "#/components/schemas/ExpensePaymentDetailsV2"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "description": "Attached files",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseAttachmentsV2"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseListResponseV2": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "default": true,
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "description": "Success Message",
+            "example": "List fetched successfully"
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Error Code",
+            "example": ""
+          },
+          "errors": {
+            "type": "object",
+            "description": "Error details"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ExpenseListV2"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseListV2": {
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "description": "Expenses on this page",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseListItemV2"
+            }
+          },
+          "total_records": {
+            "type": "integer",
+            "description": "Total number of expenses for the filters",
+            "example": 100
+          }
+        },
+        "type": "object"
+      },
+      "ExpensePartyDetailsV2": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Your id for the party, as sent when the expense was created",
+            "example": "VEND123"
+          },
+          "name": {
+            "type": "string",
+            "description": "Party name",
+            "example": "Sharma Travels"
+          },
+          "type": {
+            "type": "string",
+            "description": "vendor for an expense, customer for an indirect income",
+            "example": "vendor"
+          }
+        },
+        "type": "object"
+      },
+      "ExpensePaymentDetailsV2": {
+        "properties": {
+          "hash_id": {
+            "type": "string",
+            "description": "Unique ID of the payment, the same as in List of payments",
+            "example": "peWo5CpeaLw"
+          },
+          "serial_number": {
+            "type": "string",
+            "description": "Payment serial number",
+            "example": "PAYOUT-29"
+          },
+          "amount": {
+            "type": "number",
+            "description": "Amount of this payment settled against the expense",
+            "example": 1170
+          },
+          "payment_date": {
+            "type": "string",
+            "description": "Payment date [DD-MM-YYYY]",
+            "example": "14-12-2026"
+          },
+          "method": {
+            "type": "string",
+            "description": "Payment method",
+            "example": "upi",
+            "enum": [
+              "cash",
+              "card",
+              "upi",
+              "netBanking",
+              "cheque",
+              "emi"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "description": "Payment notes",
+            "example": "EXP-26"
+          },
+          "bank_details": {
+            "description": "Bank account of the payment, empty for cash",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseBankDetailsV2"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ExpensePaymentV2": {
+        "required": [
+          "is_paid"
+        ],
+        "properties": {
+          "is_paid": {
+            "type": "boolean",
+            "description": "true if the expense is already paid in full, false to keep it pending",
+            "example": true
+          },
+          "payment_date": {
+            "type": "string",
+            "description": "Payment date in DD-MM-YYYY format. Defaults to document_date.",
+            "example": "14-12-2026",
+            "pattern": "^\\d{2}-\\d{2}-\\d{4}$"
+          },
+          "method": {
+            "type": "string",
+            "description": "Payment method. Required when is_paid is true.",
+            "example": "upi",
+            "enum": [
+              "cash",
+              "card",
+              "upi",
+              "netBanking",
+              "cheque",
+              "emi"
+            ]
+          },
+          "bank_details": {
+            "description": "Bank account the payment was made from. Required on create when method is not cash. An active bank account with the same account_number is reused (ifsc, bank_name and branch are not compared), otherwise a new bank account is added.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseBankDetailsV2"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseResponseV2": {
+        "properties": {
+          "hash_id": {
+            "type": "string",
+            "description": "Unique ID of the expense. Use it to get, edit, cancel or download the expense.",
+            "example": "EXPLZY2ohlzYn"
+          },
+          "serial_number": {
+            "type": "string",
+            "description": "Serial number of the expense",
+            "example": "EXP-26"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseShippingAddressV2": {
+        "required": [
+          "address_line1",
+          "address_line2",
+          "city",
+          "country",
+          "pincode",
+          "state"
+        ],
+        "properties": {
+          "addr_id": {
+            "type": "integer",
+            "description": "Address ID. Value should be between 0 and 999999.",
+            "example": -1
+          },
+          "addr_id_v2": {
+            "type": "string",
+            "description": "Address ID. Value should be not be empty,  It should be alphanumeric with length upto 16 characters.",
+            "example": "addr1"
+          },
+          "address_line1": {
+            "type": "string",
+            "description": "Address Line 1",
+            "example": "123 Street"
+          },
+          "address_line2": {
+            "type": "string",
+            "description": "Address Line 2",
+            "example": "Apt 4B"
+          },
+          "city": {
+            "type": "string",
+            "description": "City",
+            "example": "City Name"
+          },
+          "state": {
+            "type": "string",
+            "description": "State.\n                               Select OTHER TERRITORY for countries other than India.\n                               You can copy the state details from https://developers.getswipe.in/api-reference/references#state-details\n                               ",
+            "example": "State Name",
+            "enum": [
+              "JAMMU AND KASHMIR",
+              "HIMACHAL PRADESH",
+              "PUNJAB",
+              "CHANDIGARH",
+              "UTTARAKHAND",
+              "HARYANA",
+              "DELHI",
+              "RAJASTHAN",
+              "UTTAR PRADESH",
+              "BIHAR",
+              "SIKKIM",
+              "ARUNACHAL PRADESH",
+              "NAGALAND",
+              "MANIPUR",
+              "MIZORAM",
+              "TRIPURA",
+              "MEGHALAYA",
+              "ASSAM",
+              "WEST BENGAL",
+              "JHARKHAND",
+              "ODISHA",
+              "CHHATTISGARH",
+              "MADHYA PRADESH",
+              "GUJARAT",
+              "DADRA & NAGAR HAVELI & DAMAN & DIU",
+              "MAHARASHTRA",
+              "ANDHRAPRADESH(BEFOREADDED)",
+              "KARNATAKA",
+              "GOA",
+              "LAKSHWADEEP",
+              "KERALA",
+              "TAMIL NADU",
+              "PUDUCHERRY",
+              "ANDAMAN & NICOBAR",
+              "TELANGANA",
+              "ANDHRA PRADESH",
+              "LADAKH(NEWLYADDED)",
+              "LADAKH(NEWLY ADDED)",
+              "OTHER TERRITORY"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "description": "Country. You can copy the country details from https://developers.getswipe.in/api-reference/references#country-array",
+            "example": "Country Name",
+            "enum": [
+              "Afghanistan",
+              "Albania",
+              "Algeria",
+              "Andorra",
+              "Angola",
+              "Antigua and Barbuda",
+              "Argentina",
+              "Armenia",
+              "Australia",
+              "Austria",
+              "Azerbaijan",
+              "Bahamas",
+              "Bahrain",
+              "Bangladesh",
+              "Barbados",
+              "Belarus",
+              "Belgium",
+              "Belize",
+              "Benin",
+              "Bhutan",
+              "Bolivia",
+              "Bosnia and Herzegovina",
+              "Botswana",
+              "Brazil",
+              "Brunei",
+              "Bulgaria",
+              "Burkina Faso",
+              "Burundi",
+              "Cabo Verde",
+              "Cambodia",
+              "Cameroon",
+              "Canada",
+              "Central African Republic",
+              "Chad",
+              "Chile",
+              "China",
+              "Colombia",
+              "Comoros",
+              "Congo, Democratic Republic of the",
+              "Congo, Republic of the",
+              "Costa Rica",
+              "Croatia",
+              "Cuba",
+              "Cyprus",
+              "Czechia",
+              "Denmark",
+              "Djibouti",
+              "Dominica",
+              "Dominican Republic",
+              "Ecuador",
+              "Egypt",
+              "El Salvador",
+              "Equatorial Guinea",
+              "Eritrea",
+              "Estonia",
+              "Eswatini",
+              "Ethiopia",
+              "Fiji",
+              "Finland",
+              "France",
+              "Gabon",
+              "Gambia",
+              "Georgia",
+              "Germany",
+              "Ghana",
+              "Greece",
+              "Grenada",
+              "Guatemala",
+              "Guinea",
+              "Guinea-Bissau",
+              "Guyana",
+              "Haiti",
+              "Honduras",
+              "Hungary",
+              "Iceland",
+              "India",
+              "Indonesia",
+              "Iran",
+              "Iraq",
+              "Ireland",
+              "Israel",
+              "Italy",
+              "Jamaica",
+              "Japan",
+              "Jordan",
+              "Kazakhstan",
+              "Kenya",
+              "Kiribati",
+              "Republic of Korea (South Korea)",
+              "Kosovo",
+              "Kuwait",
+              "Kyrgyzstan",
+              "Laos",
+              "Latvia",
+              "Lebanon",
+              "Lesotho",
+              "Liberia",
+              "Libya",
+              "Liechtenstein",
+              "Lithuania",
+              "Luxembourg",
+              "Madagascar",
+              "Malawi",
+              "Malaysia",
+              "Maldives",
+              "Mali",
+              "Malta",
+              "Marshall Islands",
+              "Mauritania",
+              "Mauritius",
+              "Mexico",
+              "Micronesia",
+              "Moldova",
+              "Monaco",
+              "Mongolia",
+              "Montenegro",
+              "Morocco",
+              "Mozambique",
+              "Myanmar",
+              "Namibia",
+              "Nauru",
+              "Nepal",
+              "Netherlands",
+              "New Zealand",
+              "Nicaragua",
+              "Niger",
+              "Nigeria",
+              "North Macedonia",
+              "Norway",
+              "Oman",
+              "Pakistan",
+              "Palau",
+              "Palestine",
+              "Panama",
+              "Papua New Guinea",
+              "Paraguay",
+              "Peru",
+              "Philippines",
+              "Poland",
+              "Portugal",
+              "Qatar",
+              "Romania",
+              "Russia",
+              "Rwanda",
+              "Saint Kitts and Nevis",
+              "Saint Lucia",
+              "Saint Vincent and the Grenadines",
+              "Samoa",
+              "San Marino",
+              "Sao Tome and Principe",
+              "Saudi Arabia",
+              "Senegal",
+              "Serbia",
+              "Seychelles",
+              "Sierra Leone",
+              "Singapore",
+              "Slovakia",
+              "Slovenia",
+              "Solomon Islands",
+              "Somalia",
+              "South Africa",
+              "South Sudan",
+              "Spain",
+              "Sri Lanka",
+              "Sudan",
+              "Suriname",
+              "Sweden",
+              "Switzerland",
+              "Syria",
+              "Taiwan",
+              "Tajikistan",
+              "Tanzania",
+              "Thailand",
+              "Timor-Leste",
+              "Togo",
+              "Tonga",
+              "Trinidad and Tobago",
+              "Tunisia",
+              "Turkey",
+              "Turkmenistan",
+              "Tuvalu",
+              "Uganda",
+              "Ukraine",
+              "United Arab Emirates",
+              "United Kingdom",
+              "United States",
+              "Uruguay",
+              "Uzbekistan",
+              "Vanuatu",
+              "Vatican City",
+              "Venezuela",
+              "Vietnam",
+              "Yemen",
+              "Zambia",
+              "Zimbabwe"
+            ]
+          },
+          "pincode": {
+            "type": "string",
+            "description": "Pincode",
+            "example": "123456"
+          }
+        },
+        "type": "object"
+      },
+      "ExpenseTdsV2": {
+        "properties": {
+          "tds_id": {
+            "type": "integer",
+            "description": "TDS section id",
+            "example": 70
+          },
+          "section": {
+            "type": "string",
+            "description": "TDS section",
+            "example": "393(1)Sl6(i)"
+          },
+          "name": {
+            "type": "string",
+            "description": "TDS section name",
+            "example": "Single contractor payment (Individual & HUF)"
+          },
+          "rate": {
+            "type": "number",
+            "description": "TDS rate in percent",
+            "example": 1
+          },
+          "amount": {
+            "type": "number",
+            "description": "TDS amount. It counts towards amount_paid.",
+            "example": 10
+          }
+        },
+        "type": "object"
+      },
       "ExportInvoiceDetails": {
         "required": [
           "conversion_factor",
@@ -10262,6 +11816,75 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ShippingAddressV2"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "PartyExpenseV2": {
+        "required": [
+          "id",
+          "name",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Your unique id for the vendor. The same id always maps to the same vendor in Swipe.",
+            "example": "VEND123"
+          },
+          "type": {
+            "type": "string",
+            "description": "Party type. Must be vendor.",
+            "example": "vendor",
+            "enum": [
+              "vendor"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the vendor",
+            "example": "Sharma Travels"
+          },
+          "country_code": {
+            "type": "string",
+            "description": "Phone number country code",
+            "example": "91"
+          },
+          "phone_number": {
+            "type": "string",
+            "description": "Phone Number",
+            "example": "9876543210"
+          },
+          "company_name": {
+            "type": "string",
+            "description": "Company Name",
+            "example": "Sharma Travels Pvt Ltd"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "example": "accounts@sharmatravels.in"
+          },
+          "gstin": {
+            "type": "string",
+            "description": "GSTIN",
+            "example": "27AARCS7202C1ZD"
+          },
+          "shipping_address": {
+            "description": "Vendor shipping address",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseShippingAddressV2"
+              }
+            ]
+          },
+          "billing_address": {
+            "description": "Vendor billing address",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExpenseShippingAddressV2"
               }
             ]
           }
