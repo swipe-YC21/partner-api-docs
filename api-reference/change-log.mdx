@@ -4,6 +4,12 @@ icon: 'clock-rotate-left'
 description: 'Updates and changes to the Swipe API'
 ---
 
+<Update label="2026-12-31" description="Payments">
+    <Card title="Vendor payments, edit and delete">
+        [Record payment](/api-reference/payment-v2/record-payment) now records a Payment Out to a vendor: send `party_type` as `vendor` with the `vendor` ID. Without documents it is kept as an advance. New endpoints to [edit](/api-reference/payment-v2/edit-payment) and [delete](/api-reference/payment-v2/delete-payment) a customer or vendor payment by its `hash_id`. Existing customer payment requests work as before. See [Payments](/payment).
+    </Card>
+</Update>
+
 <Update label="2026-12-16" description="Expenses">
     <Card title="Expenses API">
         New [Expenses](/expenses) endpoints to [create](/api-reference/expense-v2/create-an-expense), [get](/api-reference/expense-v2/get-an-expense), [edit](/api-reference/expense-v2/edit-an-expense), [cancel](/api-reference/expense-v2/cancel-an-expense), [list](/api-reference/expense-v2/list-of-expenses) and [download](/api-reference/expense-v2/get-expense-pdf) expenses and indirect income. Expenses support vendor bills with GST and line items. Record indirect income without tax.

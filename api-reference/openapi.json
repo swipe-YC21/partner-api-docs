@@ -3816,6 +3816,7 @@
     "/v2/payment": {
       "post": {
         "summary": "Record payment",
+        "description": "Records a Payment In from a customer (default) or, with `party_type` `vendor`, a Payment Out to a vendor.\nPass `documents` to settle invoices (customer) or purchases (vendor), fully or partially. A payment without documents is kept as an advance.\nEvery payment mode except Cash needs `bank_details`. Set `send_sms` or `send_email` to notify the customer or vendor.",
         "operationId": "post_payment",
         "tags": [
           "Payment V2"
@@ -3871,8 +3872,7 @@
               }
             }
           }
-        },
-        "description": "Records a payment received from a customer. Optionally settle specific documents by pairing each `hash_id` with an `amount_paying` — partial settlement is supported and the document's payment status tracks what remains. Non-cash payment modes need a bank account configured on your account, otherwise the request fails with `MISSING_BANK_ACCOUNT`. Set `send_sms` or `send_email` to notify the customer."
+        }
       }
     },
     "/v2/payment/list": {
@@ -3975,6 +3975,129 @@
           }
         },
         "description": "Lists payments recorded within a required date range."
+      }
+    },
+    "/v2/payment/{hash_id}": {
+      "parameters": [
+        {
+          "name": "hash_id",
+          "in": "path",
+          "description": "hash_id of the payment, as returned on create and in List of payments",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "summary": "Edit payment",
+        "description": "Edits a Payment In or a Payment Out. Send only the fields to change, the others keep their value.\nThe amount, the party and the settled documents can't be edited: delete the payment and record it again.\nThe payment mode and bank account can't be changed once the payment is reconciled.",
+        "operationId": "put_payment_by_hash",
+        "tags": [
+          "Payment V2"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditPayment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error in editing payment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Payment updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete payment",
+        "description": "Cancels a Payment In or a Payment Out, the same as deleting it in Swipe: its documents become unpaid again and the\ncustomer or vendor balance is reversed. A reconciled payment can't be deleted.",
+        "operationId": "delete_payment_by_hash",
+        "tags": [
+          "Payment V2"
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error in deleting payment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Payment deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponseV2"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v2/product": {
@@ -4456,6 +4579,14 @@
                 "desc"
               ],
               "default": "asc"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Returns only items whose name contains any word of this text, or whose barcode contains it (case-insensitive), best matches first: exact name or barcode, then names starting with the text, then names containing it, then names containing the most words. sort_by, when set, orders the matches instead. total_records counts the matching items.",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7954,8 +8085,54 @@
           },
           "hash_id": {
             "type": "string",
-            "description": "Document Hash ID",
+            "description": "Document Hash ID: an invoice for a customer payment, a purchase for a vendor payment",
             "example": "SLascded"
+          }
+        },
+        "type": "object"
+      },
+      "EditPayment": {
+        "properties": {
+          "payment_date": {
+            "type": "string",
+            "description": "Payment date [DD-MM-YYYY]",
+            "example": "13-06-2024"
+          },
+          "payment_mode": {
+            "type": "string",
+            "description": "Payment mode. Changing from Cash to another mode needs bank_details.",
+            "example": "UPI",
+            "enum": [
+              "Cash",
+              "Cheque",
+              "UPI",
+              "Card",
+              "Net Banking",
+              "EMI"
+            ]
+          },
+          "bank_details": {
+            "description": "Bank account of the payment. Ignored when the payment mode is Cash.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BankDetails"
+              }
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes, shown on the payment receipt",
+            "example": ""
+          },
+          "exclusive_notes": {
+            "type": "string",
+            "description": "Exclusive Notes for internal purpose",
+            "example": ""
+          },
+          "utr_id": {
+            "type": "string",
+            "description": "UTR / transaction reference number of the payment",
+            "example": "HDFC0012345678"
           }
         },
         "type": "object"
@@ -12421,7 +12598,6 @@
       "RecordPayment": {
         "required": [
           "amount",
-          "customer",
           "payment_date",
           "payment_mode"
         ],
@@ -12477,10 +12653,25 @@
             "description": "Exclusive Notes for internal purpose",
             "example": ""
           },
+          "party_type": {
+            "type": "string",
+            "description": "Who the payment is with: 'customer' records a Payment In from the customer, 'vendor' records a Payment Out to the vendor. Defaults to 'customer'.",
+            "default": "customer",
+            "example": "customer",
+            "enum": [
+              "customer",
+              "vendor"
+            ]
+          },
           "customer": {
             "type": "string",
-            "description": "Customer ID",
+            "description": "Customer ID, required when party_type is 'customer'",
             "example": "CUST123"
+          },
+          "vendor": {
+            "type": "string",
+            "description": "Vendor ID, required when party_type is 'vendor'. A vendor payment without documents is kept as an advance to the vendor.",
+            "example": "VEND123"
           },
           "documents": {
             "type": "array",

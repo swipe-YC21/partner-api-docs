@@ -171,6 +171,8 @@
                 "group": "Payments",
                 "pages": [
                   "api-reference/payment-v2/record-payment",
+                  "api-reference/payment-v2/edit-payment",
+                  "api-reference/payment-v2/delete-payment",
                   "api-reference/payment-v2/list-of-payments"
                 ]
               },

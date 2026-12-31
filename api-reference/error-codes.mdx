@@ -39,7 +39,8 @@ All returned with HTTP `400`.
 | `RETURN_NOT_POSSIBLE_FOR_AVAILABLE_SERIAL_NUMBER` | The serial number being returned is already in stock, so it can't be returned again. |
 | `CAN_NOT_APPLY_TDS_AND_TCS_TOGETHER` | A document can carry TDS or TCS, not both. Send only one of `tds_id` / `tcs_id` — see [Tax codes](/api-reference/tax-codes). |
 | `TDS_DETAILS_NOT_FOUND` / `TCS_DETAILS_NOT_FOUND` | The `tds_id` / `tcs_id` doesn't match a known code. Use an ID from [Tax codes](/api-reference/tax-codes). |
-| `MISSING_BANK_ACCOUNT` / `BANK_DETAILS_MISSING_NON_CASH` | Non-cash payments need a bank account configured on your Swipe account. Add one in the dashboard. |
+| `MISSING_BANK_ACCOUNT` | Non-cash payments need a bank account configured on your Swipe account. Add one in the dashboard. |
+| `BANK_DETAILS_MISSING_NON_CASH` | Every payment mode except `Cash` needs bank details. Send `bank_details`. |
 | `AMOUNT_RECEIVED_GREATER_THAN_TOTAL_AMOUNT` | The payment amount exceeds the document total. Reduce `amount_received` / `amount_paying`. |
 | `SUBSCRIPTIONS_NOT_ENABLED` | Enable subscriptions in the [dashboard](https://app.getswipe.in/list/subscriptions) before creating `document_type=subscription`. |
 | `SUBSCRIPTION_DETAILS_NOT_FOUND` | `document_type=subscription` needs a `subscription_details` object — see [Subscriptions](/subscriptions#create-a-subscription). |
@@ -47,6 +48,19 @@ All returned with HTTP `400`.
 | `INVALID_CUSTOM_COLUMN_VALUE` / `INVALID_HEADER_FORMAT` | A custom column value or custom header doesn't match the columns configured on your account. |
 | `EINVOICE_NOT_FOUND` | No e-invoice exists for this document. Generate one by creating the document with `einvoice: true`. |
 | `FREE_USER_EXPORT_LIMIT_EXCEEDED` | Export document limit on the free plan reached. Upgrade the account to continue. |
+
+## Payment errors
+
+All returned with HTTP `400`. See [Payments](/payment).
+
+| Error code | Cause and resolution |
+| ---------- | -------------------- |
+| `VENDOR_NOT_FOUND` | No vendor with this `vendor` ID. [Add the vendor](/api-reference/vendor-v2/add-a-vendor) first. |
+| `INVALID_HASH_ID` | On edit and delete, no payment with this `hash_id` in your account. On create, a `hash_id` in `documents` is wrong or isn't an active purchase of this vendor. |
+| `INVALID_PAYMENT_DATE` | `payment_date` must be in `DD-MM-YYYY` format. |
+| `ACTION_NOT_ALLOWED` | The payment can't be changed this way, for example it is already deleted, the mode or bank is locked by reconciliation, or the field can't be edited. |
+| `FORBIDDEN` | Your user doesn't have permission to edit or delete payments. |
+| `BAD_REQUEST` | A value isn't accepted, for example `amount_paying` is more than the pending amount, or the payment is reconciled and can't be deleted. `message` says what to fix. |
 
 ## Expense errors
 
