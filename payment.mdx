@@ -1,12 +1,12 @@
 ---
 title: Payments
 icon: 'credit-card'
-description: 'Record customer payments and settle them against documents.'
+description: 'Record money received from customers and paid to vendors, settle documents, and edit or delete payments.'
 ---
 
-Payments record money received from a customer. A payment belongs to a customer, and can settle one or more of that customer's [documents](/document) — fully or partially.
+Payments record money received from a customer (Payment In) or paid to a vendor (Payment Out). A payment belongs to one customer or vendor, and can settle one or more of their [documents](/document), fully or partially.
 
-## Record a payment
+## Record a customer payment
 
 [`POST /v2/payment`](/api-reference/payment-v2/record-payment) needs four things: the customer, an amount, a date, and a payment mode. Add a `documents` array to settle specific invoices by `hash_id`:
 
@@ -20,28 +20,99 @@ curl --request POST \
     "amount": 118.0,
     "payment_date": "26-08-2026",
     "payment_mode": "UPI",
+    "bank_details": {
+      "bank_name": "HDFC Bank",
+      "account_number": "50100123456789",
+      "ifsc": "HDFC0000123",
+      "branch": "Hyderabad"
+    },
     "documents": [
-      { "hash_id": "PUlgCNPb", "amount_paying": 118.0 }
+      { "hash_id": "INVOICE_HASH_ID", "amount_paying": 118.0 }
     ]
   }'
 ```
 
 - `payment_mode` — one of `Cash`, `Cheque`, `UPI`, `Card`, `Net Banking`, `paylater`, `cardless_emi`, `EMI`, `TDS`, `Credits`
 - `documents` — optional; each entry pairs a document `hash_id` with the `amount_paying` toward it. Partial amounts are fine — the document's payment status tracks what's outstanding.
+- `bank_details` — required for every mode except `Cash`, otherwise the request fails with `BANK_DETAILS_MISSING_NON_CASH`. Swipe looks up your bank account by `account_number` and adds it if it isn't there yet.
 - `send_sms` / `send_email` — notify the customer about the recorded payment
-- Non-cash modes need a bank account configured on your Swipe account — otherwise the request fails with `MISSING_BANK_ACCOUNT`
 
-Payments and balances also flow into each customer's [payment ledger](/api-reference/customer-v2/get-payment-ledger).
+The response returns the payment's `hash_id`. Keep it to edit or delete the payment later.
+
+Payments and balances also flow into each [customer's](/api-reference/customer-v2/get-payment-ledger) and [vendor's](/api-reference/vendor-v2/get-payment-ledger) payment ledger.
 
 <Frame caption="The same payment, recorded in the Swipe dashboard">
     <img src="/images/screenshots/record_payment.png" alt="Record payment screen in the Swipe dashboard" />
 </Frame>
 
+## Record a vendor payment
+
+Use the same endpoint with `party_type` set to `vendor` and your `vendor` ID. The vendor must already exist.
+
+```bash
+curl --request POST \
+  --url https://app.getswipe.in/api/partner/v2/payment \
+  --header "Authorization: Bearer YOUR_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "party_type": "vendor",
+    "vendor": "VEND001",
+    "amount": 50000.0,
+    "payment_date": "26-08-2026",
+    "payment_mode": "Net Banking",
+    "bank_details": {
+      "bank_name": "HDFC Bank",
+      "account_number": "50100123456789",
+      "ifsc": "HDFC0000123",
+      "branch": "Hyderabad"
+    },
+    "notes": "Wallet top-up"
+  }'
+```
+
+- **Advance.** Without `documents`, the full amount is kept as an advance to the vendor. Use this for deposits and wallet top-ups with a supplier.
+- **Settle purchases.** Add `documents` with the `hash_id` of each purchase and its `amount_paying`. Each `amount_paying` can't be more than the purchase's pending amount, and their total can't be more than `amount`. Anything left over stays as an advance.
+- **Payment modes.** `Cash`, `Cheque`, `UPI`, `Card`, `Net Banking` or `EMI`.
+
+<Note>
+    If payments need approval in your company, the payment waits for approval in Swipe and `data.hash_id` and `data.serial_number` are empty strings. Don't send it again, that can create a duplicate.
+</Note>
+
+## Edit a payment
+
+[`PUT /v2/payment/{hash_id}`](/api-reference/payment-v2/edit-payment) edits a customer or vendor payment. Send only the fields to change, the others keep their value.
+
+```bash
+curl --request PUT \
+  --url https://app.getswipe.in/api/partner/v2/payment/PAYMENT_HASH_ID \
+  --header "Authorization: Bearer YOUR_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data '{
+    "payment_date": "27-08-2026",
+    "utr_id": "HDFC0012345678"
+  }'
+```
+
+- You can edit `payment_date`, `payment_mode`, `bank_details`, `notes`, `exclusive_notes` and `utr_id`.
+- The amount, the customer or vendor and the settled documents can't be edited. Delete the payment and record it again.
+- `payment_mode` can be `Cash`, `Cheque`, `UPI`, `Card`, `Net Banking` or `EMI`. Changing from `Cash` to another mode needs `bank_details`.
+- `payment_mode` and `bank_details` can't be changed once the payment is reconciled.
+
+## Delete a payment
+
+[`DELETE /v2/payment/{hash_id}`](/api-reference/payment-v2/delete-payment) cancels a customer or vendor payment. Its documents become unpaid again and the customer or vendor balance is reversed. A reconciled payment can't be deleted, and deleting a payment twice returns `ACTION_NOT_ALLOWED`. TDS, credit and opening balance payments and self transfers can't be edited or deleted through the API. Use the Swipe dashboard for those.
+
 ## Endpoints
 
 <CardGroup cols={2}>
     <Card title="Record payment" icon="plus" href="/api-reference/payment-v2/record-payment">
-        Record a payment and settle documents.
+        Record a customer or vendor payment and settle documents.
+    </Card>
+    <Card title="Edit payment" icon="pen" href="/api-reference/payment-v2/edit-payment">
+        Change the date, mode, bank account, notes or UTR.
+    </Card>
+    <Card title="Delete payment" icon="trash" href="/api-reference/payment-v2/delete-payment">
+        Cancel a payment and reverse its balance.
     </Card>
     <Card title="List of payments" icon="list" href="/api-reference/payment-v2/list-of-payments">
         List recorded payments over a date range.
