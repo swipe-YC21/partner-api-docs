@@ -100,7 +100,7 @@ curl --request PUT \
 
 ## Delete a payment
 
-[`DELETE /v2/payment/{hash_id}`](/api-reference/payment-v2/delete-payment) cancels a customer or vendor payment. Its documents become unpaid again and the customer or vendor balance is reversed. A reconciled payment can't be deleted, and deleting a payment twice returns `ACTION_NOT_ALLOWED`.
+[`DELETE /v2/payment/{hash_id}`](/api-reference/payment-v2/delete-payment) cancels a customer or vendor payment. Its documents become unpaid again and the customer or vendor balance is reversed. A reconciled payment can't be deleted, and deleting a payment twice returns `ACTION_NOT_ALLOWED`. TDS, credit and opening balance payments and self transfers can't be edited or deleted through the API. Use the Swipe dashboard for those.
 
 ## Endpoints
 

@@ -4051,7 +4051,7 @@
       },
       "delete": {
         "summary": "Delete payment",
-        "description": "Cancels a Payment In or a Payment Out, the same as deleting it in Swipe: its documents become unpaid again and the\ncustomer or vendor balance is reversed. A reconciled payment can't be deleted.",
+        "description": "Cancels a Payment In or a Payment Out, the same as deleting it in Swipe: its documents become unpaid again and the\ncustomer or vendor balance is reversed. A reconciled payment can't be deleted, and neither can TDS, credit or\nopening balance payments and self transfers: delete those in Swipe.",
         "operationId": "delete_payment_by_hash",
         "tags": [
           "Payment V2"
